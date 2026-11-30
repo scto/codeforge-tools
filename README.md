@@ -224,3 +224,10 @@ Die Inhalte stammen unverändert aus den Upstream-Repos; es gelten deren Lizenze
 - `Lzhiyong/android-sdk-tools`: Lizenz im Upstream-Repo prüfen
 
 Prüfe die Bedingungen vor einer öffentlichen Weiterverteilung selbst; das ist keine Rechtsberatung.
+
+## java-language-server (georgewfraser, MIT)
+
+Quelle: `upstream/java-language-server` (Stand 0.2.49, Commit 58daaa2; einzige Änderung: Ziel Java 17 statt 25,
+damit der Server mit `openjdk-17` und `openjdk-21` aus Termux läuft). Gebaut mit
+`scripts/build-java-language-server.sh 0.2.49 1` (JDK 17, Maven); das Archiv `dist/java-language-server-0.2.49-r1.tar.gz`
+enthält `classpath/*.jar` und wird vom Store-Plugin `com.codeforge.plugin.java-language-server.lsp` geladen.
