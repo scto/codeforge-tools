@@ -231,3 +231,11 @@ Quelle: `upstream/java-language-server` (Stand 0.2.49, Commit 58daaa2; einzige �
 damit der Server mit `openjdk-17` und `openjdk-21` aus Termux läuft). Gebaut mit
 `scripts/build-java-language-server.sh 0.2.49 1` (JDK 17, Maven); das Archiv `dist/java-language-server-0.2.49-r1.tar.gz`
 enthält `classpath/*.jar` und wird vom Store-Plugin `com.codeforge.plugin.java-language-server.lsp` geladen.
+
+## Android-Plattformen und sdk-manager.json
+
+- `Mirror Android Platforms` (`mirror-platforms.yml`, manuell starten) spiegelt `platforms;android-<N>` aus Googles
+  SDK-Repository als Releases `android-platform-<N>` (Asset `platform-<N>.zip`, ab 36.1 mit Nebenversion wie bei Google:
+  36.1, 37.0, 37.1, 37.2). Der SDK-Manager bevorzugt sie vor Googles sdkmanager.
+- `sdk-manager.json` entsteht mit `catalog.json` (`scripts/build-sdk-manager-json.py`): die Einträge des SDK-Managers je
+  Architektur, die die App sofort beim Öffnen zeigt.

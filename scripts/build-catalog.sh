@@ -33,15 +33,16 @@ n=$(jq length "$tmp")
 (( n > 0 )) || { echo "::error::Keine Releases gefunden – catalog.json bleibt unverändert" >&2; rm -f "$tmp"; exit 1; }
 # Stabiler Inhalt: ohne Zeitstempel, damit unveränderte Releases keinen Commit auslösen
 jq -c '.' "$tmp" > "$OUT"; rm -f "$tmp"
+python3 "$(dirname "$0")/build-sdk-manager-json.py"
 echo "catalog.json: $n Releases, $(jq '[.[].assets[]] | length' "$OUT") Assets, $(( $(stat -c %s "$OUT") / 1024 )) KB"
 
 if [[ "$commit" == true ]]; then
-  if git diff --quiet -- "$OUT" 2>/dev/null && git ls-files --error-unmatch "$OUT" >/dev/null 2>&1; then
+  if git diff --quiet -- "$OUT" sdk-manager.json 2>/dev/null && git ls-files --error-unmatch "$OUT" sdk-manager.json >/dev/null 2>&1; then
     echo "catalog.json unverändert"; exit 0
   fi
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-  git add "$OUT"
+  git add "$OUT" sdk-manager.json
   git commit -q -m "catalog.json aktualisieren ($n Releases)"
   for i in 1 2 3; do
     git pull -q --rebase origin "$(git rev-parse --abbrev-ref HEAD)" && git push -q && exit 0

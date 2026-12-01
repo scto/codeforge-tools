@@ -1,0 +1,43 @@
+name: Mirror Android Platforms (android.jar)
+
+# Spiegelt die Android-Plattformen (platforms;android-<N>, enthält android.jar) aus Googles SDK-Repository
+# (repository2-3.xml) als Releases android-platform-<N> mit Asset platform-<N>.zip. Der SDK-Manager von
+# CodeForgeMobile lädt sie von hier (SHA-256 = digest) statt über Googles sdkmanager. Vorhandene Releases bleiben,
+# außer "neu laden" ist gesetzt.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apis:
+        description: "API-Stufen (Leerzeichen getrennt; ab 37 mit Nebenversion, z. B. 37.0)"
+        default: "28 29 30 31 32 33 34 35 36 36.1 37.0 37.1 37.2"
+        required: true
+      replace:
+        description: "Vorhandene Releases neu laden"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-platforms
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Plattformen spiegeln
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APIS: ${{ inputs.apis }}
+          REPLACE: ${{ inputs.replace }}
+        run: python3 scripts/mirror-platforms.py
+      - name: catalog.json neu bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+        run: bash scripts/build-catalog.sh --commit
