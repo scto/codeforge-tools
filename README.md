@@ -239,3 +239,11 @@ enthält `classpath/*.jar` und wird vom Store-Plugin `com.codeforge.plugin.java-
   36.1, 37.0, 37.1, 37.2). Der SDK-Manager bevorzugt sie vor Googles sdkmanager.
 - `sdk-manager.json` entsteht mit `catalog.json` (`scripts/build-sdk-manager-json.py`): die Einträge des SDK-Managers je
   Architektur, die die App sofort beim Öffnen zeigt.
+
+## gradle-language-server (microsoft/vscode-gradle, MIT)
+
+Gradle Language Server aus `microsoft/vscode-gradle` (Commit c640bf5) für die Gradle-Suite von CodeForgeMobile.
+`scripts/build-gradle-language-server.sh c640bf50d0b24a1b6a23e6d95f683a3981828be8 1` (JDK 17+) wendet
+`scripts/patches/gradle-language-server-stdio.patch` an (stdin/stdout statt Named Pipe, keine NPE ohne
+`initializationOptions`) und fasst alle Bibliotheken zu `dist/gradle-language-server-c640bf5-r1.jar` zusammen
+(Start: `java -jar … --stdio`). Lizenz: `dist/gradle-language-server.LICENSE`.

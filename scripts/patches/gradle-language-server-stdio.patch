@@ -1,0 +1,33 @@
+diff --git a/gradle-language-server/src/main/java/com/microsoft/gradle/GradleLanguageServer.java b/gradle-language-server/src/main/java/com/microsoft/gradle/GradleLanguageServer.java
+index 9c24cc0..a41f36e 100644
+--- a/gradle-language-server/src/main/java/com/microsoft/gradle/GradleLanguageServer.java
++++ b/gradle-language-server/src/main/java/com/microsoft/gradle/GradleLanguageServer.java
+@@ -43,11 +43,15 @@ public class GradleLanguageServer implements LanguageServer, LanguageClientAware
+ 	public static void main(String[] args) {
+ 		GradleLanguageServer server = new GradleLanguageServer();
+ 		try {
+-			NamedPipeStream pipeStream = new NamedPipeStream(args[0]);
+-
+ 			Launcher<LanguageClient> launcher;
+-			launcher = Launcher.createLauncher(server, LanguageClient.class, pipeStream.getInputStream(),
+-					pipeStream.getOutputStream());
++			// CodeForge: ohne Argument bzw. mit --stdio über stdin/stdout (sonst Named Pipe wie in VS Code).
++			if (args.length == 0 || "--stdio".equals(args[0])) {
++				launcher = Launcher.createLauncher(server, LanguageClient.class, System.in, System.out);
++			} else {
++				NamedPipeStream pipeStream = new NamedPipeStream(args[0]);
++				launcher = Launcher.createLauncher(server, LanguageClient.class, pipeStream.getInputStream(),
++						pipeStream.getOutputStream());
++			}
+ 			server.connect(launcher.getRemoteProxy());
+ 			launcher.startListening();
+ 		} catch (IOException e) {
+@@ -72,7 +76,7 @@ public class GradleLanguageServer implements LanguageServer, LanguageClientAware
+ 				break;
+ 			}
+ 		}
+-		Object settings = initOptions.get("settings");
++		Object settings = initOptions == null ? null : initOptions.get("settings");
+ 		this.gradleServices.applySetting(settings);
+ 		ServerCapabilities serverCapabilities = new ServerCapabilities();
+ 		SemanticTokensWithRegistrationOptions semanticOptions = new SemanticTokensWithRegistrationOptions();
